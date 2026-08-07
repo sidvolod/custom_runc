@@ -9,7 +9,7 @@
 
 int run_container(void *args) {
     ContInit *parsed_args = (ContInit *)args;
-    
+    close(parsed_args->pipefd[1]);
     int mount_res = mount(NULL, "/", NULL, MS_PRIVATE | MS_REC, NULL);
     int mount2_res = mount(parsed_args->path, parsed_args->path, NULL, MS_BIND | MS_REC, NULL);
     
@@ -36,7 +36,10 @@ int run_container(void *args) {
     }
     
     mount("proc", "/proc", "proc", 0, NULL);
-    
+    char dummy;
+    read(parsed_args->pipefd[0], &dummy, 1);
+
+    close(parsed_args->pipefd[0]);
     execvp(parsed_args->args[0], parsed_args->args);
     perror("execvp failed to find the program");
     
