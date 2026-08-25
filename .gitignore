@@ -60,3 +60,5 @@ cmake-build-debug/
 
 # The Alpine setup for mini OS files
 rootfs/
+
+build/

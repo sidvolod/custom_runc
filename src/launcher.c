@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,11 +41,11 @@ pid_t launch_container (ContInit* container) {
     close(container->pipefd[0]);
     char path[256];
     char fdir[] = "/sys/fs/cgroup/cdocker";
-    sprintf(path, "%s/%s", fdir, container->contID);
+    snprintf(path, sizeof(path), "%s/%s", fdir, container->contID);
     mkdir(path, 0755);
 
-    char cgroup_path[256];
-    sprintf(cgroup_path, "%s/cgroup.procs", path);
+    char cgroup_path[512];
+    snprintf(cgroup_path, sizeof(cgroup_path), "%s/cgroup.procs", path);
     FILE *f = fopen(cgroup_path, "w");
     if (f == NULL) {
         printf("Error: Couldn't open a cgroup.procs file\n");
@@ -55,10 +56,17 @@ pid_t launch_container (ContInit* container) {
     fprintf(f, "%d\n", process_id);
     fclose(f);
 
-    char memory_path[256];
-    sprintf(memory_path, "%s/memory.max", path);
+    char memory_path[512];
+    snprintf(memory_path,sizeof(memory_path), "%s/memory.max", path);
     FILE *m = fopen(memory_path, "w");
-
+    
+    char swap_path[512];
+    snprintf(swap_path, sizeof(swap_path), "%s/memory.swap.max", path);
+    FILE *s = fopen(swap_path, "w");
+    if (s != NULL) {
+        fprintf(s, "0\n");
+        fclose(s);
+    }
     if (m == NULL) {
         printf("Error: Couldn't open a memory.max file\n");
         close(container->pipefd[0]);
