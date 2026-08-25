@@ -13,7 +13,7 @@ A C-based command-line tool and background daemon that provisions isolated envir
 Clone the repository and compile the project using CMake:
 
     git clone https://github.com/sidvolod/custom_runc.git
-    cd your-repo-name
+    cd custom-runc
     mkdir build && cd build
     cmake ..
     make -j$(nproc)
